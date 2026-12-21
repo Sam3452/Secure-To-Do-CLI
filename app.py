@@ -1,12 +1,15 @@
 import csv
 import requests
+import bcrypt
 
 API_URL = "http://127.0.0.1:8000"
 x = 1
+
 print ("**********Super secret To-Do**********")
 
 currentID = int(input("Enter is your userID"))
 currentPassword = (input("Enter your password"))
+
 
 file = open("users.csv", "r")
 users = csv.DictReader(file)
@@ -14,8 +17,10 @@ users = csv.DictReader(file)
 for user in users:
 
     if int(user["userID"]) == currentID:
-        if user["password"] == currentPassword:
-
+        if bcrypt.checkpw(
+            currentPassword.encode('utf-8'),
+            user["password"].encode('utf-8')
+        ):
             print("Logged in")
             while x == 1:
 
@@ -62,11 +67,11 @@ for user in users:
                 
                     print(response.json())
 
-            else:
-                print("Not recognised")
-            break
         else:
-            print("User not found")
+            print("Not recognised")
+        break
+    else:
+        print("User not found")
         
         
 
